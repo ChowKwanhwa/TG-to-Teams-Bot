@@ -1,0 +1,20 @@
+# 环境变量文件
+.env
+
+# Python虚拟环境
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Telegram会话文件
+Sessions/*/
+sessions/
+*.session
+
+# 日志文件
+*.log
+
+# IDE配置
+.idea/
+.vscode/

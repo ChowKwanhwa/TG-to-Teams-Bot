@@ -1,0 +1,43 @@
+{
+    "type": "message",
+    "attachments": [
+      {
+        "contentType": "application/vnd.microsoft.card.adaptive",
+        "content": {
+          "type": "AdaptiveCard",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "📱 新的 Telegram 消息",
+              "weight": "bolder",
+              "size": "medium"
+            },
+            {
+              "type": "TextBlock",
+              "text": "接收账号: @Zaid_batli6323",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "发件人: Carmine Soprano (@kowliep)",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "消息内容: 副书记地方可视对讲",
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "时间: 2025-08-02T19:08:42+0800",
+              "wrap": true,
+              "isSubtle": true,
+              "size": "small"
+            }
+          ],
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "version": "1.2"
+        }
+      }
+    ]
+  }
