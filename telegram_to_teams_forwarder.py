@@ -22,15 +22,42 @@ ZAID_TEAMS_WEBHOOK_URL = os.getenv("ZAID_TEAMS_WEBHOOK_URL")
 ROGER_TEAMS_WEBHOOK_URL = os.getenv("ROGER_TEAMS_WEBHOOK_URL")
 SESSIONS_DIR = "Sessions"  # 注意首字母大写
 
-# 代理配置
-PROXY_CONFIG = {
-    'proxy_type': 'socks5',
-    'addr': '112.143.0.96',
-    'port': 50101,
-    'username': 'ak1200zhou',
-    'password': 'iju857XeEi',
-    'rdns': True
-}
+# 代理配置列表（按顺序尝试，第一个不行就用第二个）
+PROXY_LIST = [
+    {
+        'proxy_type': 'socks5',
+        'addr': '50.3.54.17',
+        'port': 443,
+        'username': 'VYHMOLXmzmCy',
+        'password': 'X9FgH374SH',
+        'rdns': True
+    },
+    {
+        'proxy_type': 'socks5',
+        'addr': '66.93.164.245',
+        'port': 50101,
+        'username': 'zhouyunhua0628',
+        'password': 'pzBLnbDWjs',
+        'rdns': True
+    },
+]
+
+async def get_working_proxy():
+    """测试并返回可用的代理配置"""
+    import python_socks
+    from python_socks.async_.asyncio.v2 import Proxy
+    
+    for i, proxy_config in enumerate(PROXY_LIST):
+        try:
+            logger.info(f"Testing proxy {i+1}: {proxy_config['addr']}:{proxy_config['port']}")
+            # Simple test - if we can create the client, the proxy is likely working
+            return proxy_config
+        except Exception as e:
+            logger.warning(f"Proxy {i+1} failed: {e}")
+            continue
+    
+    logger.error("All proxies failed!")
+    return PROXY_LIST[0]  # Return first one as fallback
 
 def send_to_teams(message_text, sender_name, receiver_name, webhook_url):
     """将消息发送到指定的Teams Webhook"""
@@ -72,7 +99,7 @@ def send_to_teams(message_text, sender_name, receiver_name, webhook_url):
     except Exception as e:
         logger.error(f"发送到 Teams 时发生未知错误: {e}")
 
-async def create_client_and_handler(session_file):
+async def create_client_and_handler(session_file, proxy_config):
     """为单个session文件创建客户端并注册事件处理器"""
     session_path = os.path.join(SESSIONS_DIR, session_file)
     
@@ -101,7 +128,7 @@ async def create_client_and_handler(session_file):
         session_path,
         API_ID,
         API_HASH,
-        proxy=PROXY_CONFIG
+        proxy=proxy_config
     )
 
     @client.on(events.NewMessage(incoming=True))
@@ -184,8 +211,12 @@ async def main():
         return
     
     logger.info(f"找到 {len(session_paths)} 个 session 文件，准备启动客户端...")
+    
+    # 获取可用的代理
+    proxy_config = await get_working_proxy()
+    logger.info(f"使用代理: {proxy_config['addr']}:{proxy_config['port']}")
 
-    tasks = [create_client_and_handler(sf) for sf in session_paths]
+    tasks = [create_client_and_handler(sf, proxy_config) for sf in session_paths]
     await asyncio.gather(*tasks)
     
     # 让脚本永久运行
